@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Log in · SkillSwap{% endblock %}
+{% block content %}
+<section class="card stack auth">
+  <h1>Log in</h1>
+  <p class="muted">Welcome back. Log in to see your matches and swaps.</p>
+  <form method="post" action="{{ url_for('web.login') }}" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="field"><label for="email">Email</label><input id="email" name="email" type="email" required autocomplete="username" value="{{ email }}" autofocus></div>
+    <div class="field"><label for="password">Password</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+    <button class="btn primary" type="submit">Log in</button>
+  </form>
+  <p class="note">New here? <a href="{{ url_for('web.register') }}">Create an account</a></p>
+  {% if demo_mode %}<p class="note demo">Demo: <b>ayesha.khan@campus.example</b> or <b>bilal.ahmed@campus.example</b>, password <b>skillswap123</b>.</p>{% endif %}
+</section>
+{% endblock %}

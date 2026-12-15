@@ -1,0 +1,10 @@
+{% if demo_mode and not guide_hidden %}
+<section class="guide" aria-label="Demo guide"><h2>Try the example from the question paper</h2>
+  <p>You are Ayesha. She offers Graphic Designing and wants Python Programming. Bilal is the opposite.</p>
+  <ol><li>Open <b>My matches</b>. Bilal shows up as a mutual match.</li>
+  <li>Press <b>Request exchange</b> and send it.</li>
+  <li>Switch <b>Viewing as</b> (top right) to Bilal, open the <b>Dashboard</b> and accept.</li>
+  <li>Once the lessons are done, press <b>Mark as completed</b>, then rate your partner.</li></ol>
+  <form class="row" method="post" action="{{ url_for('web.guide', state='hide') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button class="btn sm" type="submit">Got it, hide this</button></form>
+</section>
+{% endif %}

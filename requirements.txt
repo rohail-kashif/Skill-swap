@@ -1,0 +1,9 @@
+Flask>=3.0
+Flask-SQLAlchemy>=3.1
+SQLAlchemy>=2.0
+# Production database driver (only needed when DATABASE_URL points at PostgreSQL):
+# psycopg2-binary>=2.9
+# Production server:
+# gunicorn>=22.0
+# Tests:
+# pytest>=8.0

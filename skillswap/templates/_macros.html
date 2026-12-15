@@ -1,0 +1,33 @@
+{% macro avatar(s) %}<span class="av" style="--h:{{ s.hue }}" aria-hidden="true">{{ s.initials }}</span>{% endmacro %}
+
+{% macro chip(skill, kind, hit=false) %}<span class="chip {{ kind }}{{ ' hit' if hit }}"><i class="dot" style="--ch:{{ skill.hue }};--cs:{{ 0 if skill.category == 'Other' else 60 }}%"></i>{{ skill.name }}</span>{% endmacro %}
+
+{% macro rating(r) %}{% if r.n %}<span class="stars" title="{{ '%.1f'|format(r.avg) }} out of 5">{{ r.avg|stars }}</span> <span class="meta">{{ '%.1f'|format(r.avg) }} ({{ r.n }})</span>{% else %}<span class="meta">No ratings yet</span>{% endif %}{% endmacro %}
+
+{% macro fit(p) %}<div class="fit"><div class="t"><span>Skill fit</span><b>{{ p }}%</b></div><div class="meter" role="img" aria-label="{{ p }}% skill fit"><i style="width:{{ p }}%"></i></div></div>{% endmacro %}
+
+{% macro swap(you_teach, you_learn) %}<div class="swap"><div class="side"><small>You teach</small><b>{{ you_teach }}</b></div><span class="arr"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h15l-4-4M20 16H5l4 4"/></svg></span><div class="side"><small>You learn</small><b>{{ you_learn }}</b></div></div>{% endmacro %}
+
+{% macro badge(info) %}{% if info.type == 'mutual' %}<span class="badge good">Mutual match</span>{% elif info.type == 'learn' %}<span class="badge teal">Can teach you</span>{% elif info.type == 'teach' %}<span class="badge want">Wants your skill</span>{% endif %}{% endmacro %}
+
+{% macro post_button(url, label, cls='btn', extra={}) %}<form method="post" action="{{ url }}" class="inline"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">{% for k, v in extra.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}<button class="{{ cls }}" type="submit">{{ label }}</button></form>{% endmacro %}
+
+{% macro open_request_button(card_or_req, s) %}
+  {% if card_or_req %}<a class="btn" href="{{ url_for('web.dashboard', tab=card_or_req.status) }}">{{ 'Request pending' if card_or_req.status == 'pending' else 'Exchange accepted' }}</a>
+  {% else %}<a class="btn primary" href="{{ url_for('web.request_exchange', student_id=s.id) }}">Request exchange</a>{% endif %}
+{% endmacro %}
+
+{% macro student_card(c) %}
+{% set s = c.student %}{% set mi = c.info %}
+<article class="card sc">
+  <div class="top">{{ avatar(s) }}<div><h3>{{ s.name }}</h3><div class="sub">{{ s.dept or 'Department not set' }}{% if s.sem %} · {{ s.sem }}{% endif %}</div><div>{{ rating(c.rating) }}</div></div></div>
+  {% if mi.type != 'none' %}<div>{{ badge(mi) }}</div>{% endif %}
+  {% if mi.fit %}{{ fit(mi.fit) }}{% endif %}
+  <div><div class="lab">Offers</div><div class="chips">{% for k in s.offers %}{{ chip(k, 'offers', k in mi.i_learn) }}{% else %}<span class="meta">Nothing listed yet</span>{% endfor %}</div></div>
+  <div><div class="lab">Wants to learn</div><div class="chips">{% for k in s.wants %}{{ chip(k, 'wants', k in mi.i_teach) }}{% else %}<span class="meta">Nothing listed yet</span>{% endfor %}</div></div>
+  {% if mi.type == 'mutual' %}<p class="reason">You teach <b>{{ mi.i_teach[0].name }}</b>, they teach <b>{{ mi.i_learn[0].name }}</b>.</p>
+  {% elif mi.type == 'learn' %}<p class="reason">They teach <b>{{ mi.i_learn[0].name }}</b>, which you want.</p>
+  {% elif mi.type == 'teach' %}<p class="reason">They want <b>{{ mi.i_teach[0].name }}</b>, which you offer.</p>{% endif %}
+  <div class="push row">{{ open_request_button(c.active, s) }}<a class="btn" href="{{ url_for('web.student_profile', student_id=s.id) }}">View profile</a></div>
+</article>
+{% endmacro %}

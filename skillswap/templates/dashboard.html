@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, swap, post_button %}
+{% block title %}Dashboard · SkillSwap{% endblock %}
+{% set empty = {
+  'pending': 'No pending requests. Send one from My matches or the marketplace.',
+  'accepted': 'No active exchanges. Accepted requests appear here until you mark them completed.',
+  'completed': 'Nothing completed yet.',
+  'rejected': 'No declined requests.'} %}
+{% block content %}
+<div class="head"><h1>Exchange dashboard</h1><p>Every swap you have sent or received, by stage.</p></div>
+<div class="seg" role="tablist" aria-label="Exchange status">
+  {% for key, (_, label) in status_label.items() %}
+    <a href="{{ url_for('web.dashboard', tab=key) }}" role="tab" aria-selected="{{ 'true' if d.tab == key else 'false' }}">{{ label }}<span class="n">{{ d.counts[key] }}</span></a>
+  {% endfor %}
+</div>
+<div class="list">
+{% for r in d['items'] %}
+  {% set out = r.requester_id == me.id %}{% set p = r.partner_of(me.id) %}{% set st = status_label[r.status] %}
+  <article class="card mc">
+    <div class="top"><div class="who2">{{ avatar(p) }}<div><h3>{{ p.name }}</h3><div class="meta">{{ 'Request sent' if out else 'Request received' }} · {{ r.updated_at|ago }}</div></div></div><span class="badge {{ st[0] }}">{{ st[1] }}</span></div>
+    {{ swap(r.skill_taught_by(me.id).name, r.skill_learned_by(me.id).name) }}
+    {% if r.message %}<p class="msg">{{ r.message }}</p>{% endif %}
+    {% if r.status == 'accepted' %}<p class="note">Contact {{ p.name }} at <b>{{ p.contact or '(no contact added)' }}</b> to schedule your first session.</p>
+    {% elif r.status == 'completed' %}
+      {% set given = r.rating_given_by(me.id) %}
+      {% if given %}<p class="note">You rated {{ p.name }} <span class="stars">{{ given|stars }}</span></p>
+      {% else %}
+      <form method="post" action="{{ url_for('web.request_rate', request_id=r.id) }}" class="stack"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+        <span class="note">How was your swap with {{ p.name }}?</span>
+        <div class="rate" role="group" aria-label="Rate {{ p.name }}">{% for n in range(1, 6) %}<button type="submit" name="stars" value="{{ n }}" aria-label="{{ n }} star{{ 's' if n > 1 }}">★</button>{% endfor %}</div>
+      </form>{% endif %}
+    {% endif %}
+    <div class="row">
+      {% if r.status == 'pending' and not out %}
+        {{ post_button(url_for('web.request_action', request_id=r.id, action='accept'), 'Accept', 'btn primary sm') }}
+        {{ post_button(url_for('web.request_action', request_id=r.id, action='reject'), 'Decline', 'btn sm danger') }}
+      {% elif r.status == 'pending' %}
+        {{ post_button(url_for('web.request_action', request_id=r.id, action='withdraw'), 'Withdraw request', 'btn sm') }}
+      {% elif r.status == 'accepted' %}
+        {{ post_button(url_for('web.request_action', request_id=r.id, action='complete'), 'Mark as completed', 'btn primary sm') }}
+      {% endif %}
+    </div>
+  </article>
+{% else %}<div class="empty">{{ empty[d.tab] }}</div>{% endfor %}
+</div>
+{% endblock %}

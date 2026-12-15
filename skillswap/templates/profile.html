@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% from "_macros.html" import rating %}
+{% block title %}My profile · SkillSwap{% endblock %}
+{% macro skill_section(kind, title, hint, items, placeholder) %}
+<section class="card">
+  <h2>{{ title }}</h2>
+  <p class="note" style="margin:4px 0 10px">{{ hint }}</p>
+  <div class="chips">
+    {% for k in items %}<span class="chip {{ kind }}"><i class="dot" style="--ch:{{ k.hue }};--cs:{{ 0 if k.category == 'Other' else 60 }}%"></i>{{ k.name }}
+      <form class="inline" method="post" action="{{ url_for('web.profile_remove_skill', kind=kind, skill_id=k.id) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit" class="x" aria-label="Remove {{ k.name }}">×</button></form></span>
+    {% else %}<span class="meta">Nothing added yet.</span>{% endfor %}
+  </div>
+  {% if items|length < max_skills %}
+  <form class="addsk" method="post" action="{{ url_for('web.profile_add_skill', kind=kind) }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <input name="skill" list="skills-list" maxlength="{{ limits.skill }}" placeholder="{{ placeholder }}" aria-label="Add a skill: {{ title }}" autocomplete="off" required><button class="btn" type="submit">Add</button></form>
+  {% else %}<p class="note" style="margin-top:10px">Maximum of {{ max_skills }} skills reached.</p>{% endif %}
+</section>
+{% endmacro %}
+{% block content %}
+<div class="head"><h1>My profile</h1><p>You are editing <b>{{ me.name }}</b>. Your contact is shown to a partner only after an exchange is accepted.</p><p>Your rating: {{ rating(rating) }}</p></div>
+<datalist id="skills-list">{% for s in catalog %}<option value="{{ s.name }}">{% endfor %}</datalist>
+<div class="two">
+  <form class="card stack" method="post" action="{{ url_for('web.profile') }}" autocomplete="off">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="pf-name">Full name</label><input id="pf-name" name="name" required maxlength="{{ limits.name }}" value="{{ me.name }}"></div>
+    <div class="field"><label for="pf-dept">Department</label><input id="pf-dept" name="dept" maxlength="{{ limits.dept }}" value="{{ me.dept }}" placeholder="e.g. Computer Science"></div>
+    <div class="field"><label for="pf-sem">Semester</label><input id="pf-sem" name="sem" maxlength="{{ limits.sem }}" value="{{ me.sem }}" placeholder="e.g. Semester 4"></div>
+    <div class="field"><label for="pf-contact">Contact for partners</label><input id="pf-contact" name="contact" maxlength="{{ limits.contact }}" value="{{ me.contact }}" placeholder="Email or WhatsApp"></div>
+    <div class="field"><label for="pf-bio">About me</label><textarea id="pf-bio" name="bio" rows="3" maxlength="{{ limits.bio }}" placeholder="A line or two about what you do">{{ me.bio }}</textarea></div>
+    <div class="row"><button class="btn primary" type="submit">Save profile</button></div>
+  </form>
+  <div class="stack">
+    {{ skill_section('offers', 'Skills I offer', 'What you can teach another student.', me.offers, 'Pick or type a skill') }}
+    {{ skill_section('wants', 'Skills I want to learn', 'What you would like someone to teach you.', me.wants, 'Pick or type a skill') }}
+    <section class="card">
+      <h2>Add another student</h2>
+      <p class="note" style="margin:4px 0 10px">Creates a new profile and switches to it.</p>
+      <form class="addsk" method="post" action="{{ url_for('web.create_student') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><input name="name" maxlength="{{ limits.name }}" placeholder="Student name" aria-label="New student name" autocomplete="off" required><button class="btn" type="submit">Create</button></form>
+    </section>
+  </div>
+</div>
+{% endblock %}

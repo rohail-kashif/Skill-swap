@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar %}
+{% block title %}Request a swap · SkillSwap{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('web.market') }}">&larr; Back to marketplace</a></p>
+<section class="card stack" style="max-width:480px">
+  <div class="row" style="align-items:center">{{ avatar(s) }}<h1 style="font-size:22px">Request a swap with {{ s.name }}</h1></div>
+  {% if not give %}
+    <p>Add at least one skill you can offer before sending a request.</p>
+    <div class="row"><a class="btn primary" href="{{ url_for('web.profile') }}">Go to my profile</a></div>
+  {% elif not get %}
+    <p>{{ s.name }} has not listed any skills to teach yet, so there is nothing to swap for.</p>
+  {% else %}
+  <form method="post" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <div class="field"><label for="rt">You will teach {{ s.name }}</label>
+      <select id="rt" name="offered_skill_id">{% for k in give %}<option value="{{ k.id }}">{{ k.name }}{{ ' (they want this)' if k in info.i_teach }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="rl">{{ s.name }} will teach you</label>
+      <select id="rl" name="desired_skill_id">{% for k in get %}<option value="{{ k.id }}">{{ k.name }}{{ ' (you want this)' if k in info.i_learn }}</option>{% endfor %}</select></div>
+    <div class="field"><label for="rm">Message (optional)</label><textarea id="rm" name="message" rows="3" maxlength="500" placeholder="Say hi and suggest a time"></textarea></div>
+    <p class="note">No money involved. Skills are swapped one for one.</p>
+    <div class="row"><a class="btn" href="{{ url_for('web.market') }}">Cancel</a><button class="btn primary" type="submit">Send request</button></div>
+  </form>
+  {% endif %}
+</section>
+{% endblock %}

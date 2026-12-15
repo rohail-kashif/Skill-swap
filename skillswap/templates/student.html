@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, chip, rating, fit, open_request_button %}
+{% block title %}{{ s.name }} · SkillSwap{% endblock %}
+{% block content %}
+<p><a href="{{ url_for('web.market') }}">&larr; Back to marketplace</a></p>
+<article class="card stack" style="max-width:560px">
+  <div class="row" style="align-items:center;flex-wrap:nowrap">{{ avatar(s) }}<div style="min-width:0"><h1 style="font-size:24px">{{ s.name }}</h1><div class="meta">{{ s.dept or 'Department not set' }}{% if s.sem %} · {{ s.sem }}{% endif %}</div></div></div>
+  <div>{{ rating(rating) }} <span class="meta">· {{ done }} completed swap{{ '' if done == 1 else 's' }}</span></div>
+  {% if s.bio %}<p>{{ s.bio }}</p>{% else %}<p class="meta">No bio yet.</p>{% endif %}
+  <div><div class="lab">Offers</div><div class="chips">{% for k in s.offers %}{{ chip(k, 'offers', info and k in info.i_learn) }}{% else %}<span class="meta">Nothing listed yet</span>{% endfor %}</div></div>
+  <div><div class="lab">Wants to learn</div><div class="chips">{% for k in s.wants %}{{ chip(k, 'wants', info and k in info.i_teach) }}{% else %}<span class="meta">Nothing listed yet</span>{% endfor %}</div></div>
+  {% if info and info.fit %}{{ fit(info.fit) }}{% endif %}
+  <div class="row">{% if s.id == me.id %}<a class="btn" href="{{ url_for('web.profile') }}">Edit my profile</a>{% else %}{{ open_request_button(active, s) }}{% endif %}</div>
+</article>
+{% endblock %}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{% block title %}SkillSwap{% endblock %}</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="bar">
+    <div class="brand">
+      <svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true"><circle cx="11" cy="15" r="9" fill="none" stroke="var(--accent)" stroke-width="3"/><circle cx="19" cy="15" r="9" fill="none" stroke="var(--want)" stroke-width="3"/></svg>
+      <div>SkillSwap<small>Learn a skill by teaching one</small></div>
+    </div>
+    {% if viewer %}
+    <form class="who" method="post" action="{{ url_for('web.switch_student') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="me">Viewing as</label>
+      <select id="me" name="student_id" onchange="this.form.submit()">
+        {% for s in all_students %}<option value="{{ s.id }}" {{ 'selected' if s.id == viewer.id }}>{{ s.name }}</option>{% endfor %}
+      </select>
+      <noscript><button class="btn sm" type="submit">Switch</button></noscript>
+    </form>
+    {% endif %}
+  </div>
+  <nav class="tabs" aria-label="Sections">
+    {% for key, label, endpoint in [('market','Marketplace','web.market'),('matches','My matches','web.matches'),('dashboard','Dashboard','web.dashboard'),('profile','My profile','web.profile')] %}
+      <a href="{{ url_for(endpoint) }}"{% if page == key %} aria-current="page"{% endif %}>{{ label }}{% if key == 'dashboard' and incoming %}<span class="pill-n" title="{{ incoming }} waiting for your answer">{{ incoming }}</span>{% endif %}</a>
+    {% endfor %}
+  </nav>
+</div></div>
+<main class="in">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% if messages %}<div class="flashes" role="status" aria-live="polite">{% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}</div>{% endif %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+  <footer>
+    <span>{% if demo_mode %}Demo mode: sample students with made-up names.{% else %}SkillSwap prototype: pick who you are in "Viewing as" (no login).{% endif %}</span>
+    {% if demo_mode %}
+      {% if guide_hidden %}<form class="inline" method="post" action="{{ url_for('web.guide', state='show') }}"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit">Show demo guide</button></form>{% endif %}
+      <form class="inline" method="post" action="{{ url_for('web.demo_reset') }}" onsubmit="return confirm('Erase all data and reload the demo?')"><input type="hidden" name="_csrf" value="{{ csrf_token() }}"><button type="submit">Reset demo data</button></form>
+    {% endif %}
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_macros.html" import avatar, swap, badge, open_request_button %}
+{% block title %}My matches · SkillSwap{% endblock %}
+{% macro match_card(c) %}
+{% set s = c.student %}{% set mi = c.info %}
+<article class="card mc">
+  <div class="top"><div class="who2">{{ avatar(s) }}<div><h3>{{ s.name }}</h3><div class="sub meta">{{ s.dept or 'Department not set' }}</div></div></div>{{ badge(mi) }}</div>
+  {% if mi.type == 'mutual' %}
+    {{ swap(mi.i_teach[0].name, mi.i_learn[0].name) }}
+    {% set extra = mi.combinations - 1 %}{% if extra > 0 %}<p class="note">{{ extra }} more way{{ 's' if extra > 1 }} to swap with {{ s.name }}. You can pick when you send the request.</p>{% endif %}
+  {% elif mi.type == 'learn' %}<p class="reason">They teach <b>{{ mi.i_learn[0].name }}</b>, which you want. They have not asked for anything you offer yet, but you can still propose a swap.</p>
+  {% else %}<p class="reason">They want <b>{{ mi.i_teach[0].name }}</b>, which you offer. Ask what they could teach you in return.</p>{% endif %}
+  <div class="row">{{ open_request_button(c.active, s) }}<a class="btn" href="{{ url_for('web.student_profile', student_id=s.id) }}">View profile</a></div>
+</article>
+{% endmacro %}
+{% block content %}
+{% include "_guide.html" %}
+<div class="head"><h1>My matches</h1><p>A mutual match is a student who wants a skill you offer and offers a skill you want. Both of you teach and both of you learn.</p></div>
+{% if not me.offers or not me.wants %}
+  <div class="empty">Matching needs both lists. Add at least one skill you offer and one you want in <a href="{{ url_for('web.profile') }}">My profile</a>.</div>
+{% else %}
+  <section class="sect"><h2>Mutual matches <span class="badge good">{{ m.mutual|length }}</span></h2>
+    {% if m.mutual %}<div class="grid">{% for c in m.mutual %}{{ match_card(c) }}{% endfor %}</div>{% else %}<div class="empty">No mutual matches yet. Try adding more skills to your profile.</div>{% endif %}</section>
+  <section class="sect"><h2>One-way fits <span class="badge mute">{{ m.one_way|length }}</span></h2>
+    {% if m.one_way %}<div class="grid">{% for c in m.one_way %}{{ match_card(c) }}{% endfor %}</div>{% else %}<div class="empty">Nothing here right now.</div>{% endif %}</section>
+{% endif %}
+{% endblock %}

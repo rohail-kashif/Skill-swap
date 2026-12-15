@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% from "_macros.html" import student_card %}
+{% block title %}Marketplace · SkillSwap{% endblock %}
+{% block content %}
+{% include "_guide.html" %}
+<div class="head"><h1>Skill marketplace</h1><p>Browse students, see who offers what and request a swap. Outlined skills fit your profile.</p></div>
+<div class="stats">
+  <div class="stat"><b>{{ stats.students }}</b><span>Students</span></div>
+  <div class="stat"><b>{{ stats.skills_on_offer }}</b><span>Skills on offer</span></div>
+  <div class="stat"><b>{{ stats.open_swaps }}</b><span>Open swaps</span></div>
+  <div class="stat"><b>{{ stats.completed_swaps }}</b><span>Completed swaps</span></div>
+</div>
+{% if demand %}<div class="pop"><span>In demand:</span>{% for skill, n in demand %}<a class="cat" href="{{ url_for('web.market', q=skill.name, side='offers') }}">{{ skill.name }} · {{ n }}</a>{% endfor %}<span>Tap one to see who offers it.</span></div>{% endif %}
+<form class="card filters" method="get" action="{{ url_for('web.market') }}">
+  <div class="frow">
+    <label class="sr" for="q">Search</label><input id="q" name="q" type="search" value="{{ f.q }}" placeholder="Search by name, skill or department">
+    <label class="sr" for="side">Search in</label>
+    <select id="side" name="side"><option value="offers" {{ 'selected' if f.side == 'offers' }}>Skills offered</option><option value="wants" {{ 'selected' if f.side == 'wants' }}>Skills wanted</option></select>
+    <label class="sr" for="sort">Sort by</label>
+    <select id="sort" name="sort">
+      <option value="match" {{ 'selected' if f.sort == 'match' }}>Best match</option>
+      <option value="rating" {{ 'selected' if f.sort == 'rating' }}>Highest rated</option>
+      <option value="name" {{ 'selected' if f.sort == 'name' }}>Name A to Z</option>
+    </select>
+    <label class="chk"><input type="checkbox" name="mutual" value="1" {{ 'checked' if f.mutual }}> Mutual matches only</label>
+    <input type="hidden" name="cat" value="{{ f.cat }}">
+    <button class="btn primary" type="submit">Search</button>
+  </div>
+  <div class="cats" role="group" aria-label="Category">
+    {% for c in ['All'] + categories %}
+      <a class="cat" href="{{ url_for('web.market', q=f.q, side=f.side, sort=f.sort, cat=c, mutual='1' if f.mutual else None) }}"{% if f.cat == c %} aria-current="true"{% endif %}>{{ c }}</a>
+    {% endfor %}
+  </div>
+</form>
+<p id="count" class="muted">{{ cards|length }} student{{ '' if cards|length == 1 else 's' }} found</p>
+<div class="grid">
+  {% for c in cards %}{{ student_card(c) }}{% else %}<div class="empty" style="grid-column:1/-1">No students match these filters. Clear the search or pick another category.</div>{% endfor %}
+</div>
+{% endblock %}
